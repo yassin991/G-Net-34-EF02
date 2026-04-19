@@ -23,5 +23,7 @@ namespace AssignmentEF02.Models
         public Address Address { get; set; }
 
         public Badge Badge { get; set; }
+
+        public ICollection<Registration> Registrations { get; set; }
     }
 }

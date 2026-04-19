@@ -22,6 +22,17 @@ namespace AssignmentEF02.Configuration
             builder.HasOne(e => e.Organizer)
                    .WithMany()
                    .HasForeignKey(e => e.OrganizerId);
+
+            builder.HasOne(e => e.ParentEvent)
+       .WithMany(e => e.Sessions)
+       .HasForeignKey(e => e.ParentEventId)
+       .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Property(e => e.CreatedAt)
+       .HasDefaultValueSql("GETDATE()");
+
+            builder.Property(e => e.UpdatedAt)
+                   .HasDefaultValueSql("GETDATE()");
         }
     }
 }

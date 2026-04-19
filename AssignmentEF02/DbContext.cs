@@ -26,11 +26,9 @@ namespace AssignmentEF02
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.ApplyConfiguration(new OrganizerProfileConfig());
-            modelBuilder.ApplyConfiguration(new BadgeConfig());
-            modelBuilder.ApplyConfiguration(new EventConfig());
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
-          
+
             modelBuilder.Entity<Attendee>()
                 .OwnsOne(a => a.Address);
         }

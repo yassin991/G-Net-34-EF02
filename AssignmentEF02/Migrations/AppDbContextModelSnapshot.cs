@@ -81,6 +81,11 @@ namespace AssignmentEF02.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -94,6 +99,9 @@ namespace AssignmentEF02.Migrations
                     b.Property<int>("OrganizerId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ParentEventId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
 
@@ -102,9 +110,16 @@ namespace AssignmentEF02.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
                     b.HasKey("Id");
 
                     b.HasIndex("OrganizerId");
+
+                    b.HasIndex("ParentEventId");
 
                     b.ToTable("Events");
                 });
@@ -163,6 +178,27 @@ namespace AssignmentEF02.Migrations
                     b.ToTable("Profiles");
                 });
 
+            modelBuilder.Entity("AssignmentEF02.Models.Registration", b =>
+                {
+                    b.Property<int>("AttendeeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EventId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("RegistrationDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("AttendeeId", "EventId");
+
+                    b.HasIndex("EventId");
+
+                    b.ToTable("Registration");
+                });
+
             modelBuilder.Entity("AssignmentEF02.Models.Attendee", b =>
                 {
                     b.OwnsOne("AssignmentEF02.Models.Address", "Address", b1 =>
@@ -217,7 +253,14 @@ namespace AssignmentEF02.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("AssignmentEF02.Models.Event", "ParentEvent")
+                        .WithMany("Sessions")
+                        .HasForeignKey("ParentEventId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Organizer");
+
+                    b.Navigation("ParentEvent");
                 });
 
             modelBuilder.Entity("AssignmentEF02.Models.OrganizerProfile", b =>
@@ -231,10 +274,38 @@ namespace AssignmentEF02.Migrations
                     b.Navigation("Organizer");
                 });
 
+            modelBuilder.Entity("AssignmentEF02.Models.Registration", b =>
+                {
+                    b.HasOne("AssignmentEF02.Models.Attendee", "Attendee")
+                        .WithMany("Registrations")
+                        .HasForeignKey("AttendeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AssignmentEF02.Models.Event", "Event")
+                        .WithMany("Registrations")
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Attendee");
+
+                    b.Navigation("Event");
+                });
+
             modelBuilder.Entity("AssignmentEF02.Models.Attendee", b =>
                 {
                     b.Navigation("Badge")
                         .IsRequired();
+
+                    b.Navigation("Registrations");
+                });
+
+            modelBuilder.Entity("AssignmentEF02.Models.Event", b =>
+                {
+                    b.Navigation("Registrations");
+
+                    b.Navigation("Sessions");
                 });
 
             modelBuilder.Entity("AssignmentEF02.Models.Organizer", b =>
